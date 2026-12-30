@@ -1,160 +1,215 @@
 <!doctype html>
-<html lang="en">
+<html class="font-widget leading-normal text-ink scheme-dark [font-synthesis:none]" lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Digital Clock</title>
-    <link rel="stylesheet" href="/src/style.css" />
+    <link href="/src/style.css" rel="stylesheet"/>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <main class="widget">
-      <canvas class="widget-spotlight" aria-hidden="true"></canvas>
-      <section class="clock-container" aria-label="Local time" data-clock-drag>
-        <div class="lake-impact" aria-hidden="true"></div>
-        <div class="clock-readout">
-          <div class="clock-box">
-            <span id="clock">--:--:--</span>
-            <span id="ampm"></span>
-          </div>
-          <div id="date">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
+    <main
+      class="widget relative isolate mx-auto max-w-130 overflow-hidden rounded-frame border border-line p-1.5 opacity-96 widget-surface"
+    >
+      <canvas
+        class="widget-spotlight pointer-events-none absolute top-0 left-0 z-10 hidden pointer-motion:block"
+        inert
+      ></canvas>
+
+      <!-- Clock Scene -->
+      <section
+        aria-label="Local time"
+        class="clock-container @container relative mb-1.75 flex min-h-42 cursor-grab flex-col items-start justify-center overflow-hidden rounded-panel px-[clamp(10px,4vw,18px)] py-3 clock-scene select-none before:pointer-events-none before:absolute before:inset-0 before:wake-scene before:opacity-0 after:pointer-events-none after:absolute after:inset-[auto_3%_0_52%] after:h-[29%] after:opacity-[0.52] after:lake-glimmer active:cursor-grabbing motion-safe:before:transition-opacity motion-safe:before:duration-240 motion-safe:before:ease-in-out motion-safe:after:animate-lake-ripples forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] panel-awake:before:opacity-100"
+        data-clock-drag
+      >
+        <span aria-hidden="true" class="clock-rim forced-colors:hidden"></span>
+
+        <div
+          aria-hidden="true"
+          class="lake-impact pointer-events-none absolute inset-[auto_0_4%_49%] h-[36%] before:absolute before:inset-0 before:opacity-0 before:impact-ring after:absolute after:inset-0 after:opacity-0 after:impact-ring motion-safe:panel-open:before:animate-lake-splash motion-safe:panel-open:after:animate-lake-splash motion-safe:panel-open:after:[animation-delay:155ms]"
+        ></div>
+
+        <div class="clock-readout relative grid max-w-full justify-items-start gap-[0.9rem]">
+          <div class="clock-box flex items-baseline gap-2">
+            <span
+              class="clock-ink text-[clamp(2.05rem,13.05cqi,4rem)] leading-none font-bold tracking-[-0.045em] tabular-nums forced-colors:bg-none forced-colors:text-[CanvasText]"
+              id="clock"
+              >--:--:--</span
             >
-              <rect x="3" y="4" width="18" height="18" rx="2" />
+            <span class="text-[clamp(0.85rem,3.2cqi,1.05rem)] font-[650] text-amber-ink" id="ampm"></span>
+          </div>
+
+          <div
+            class="flex items-center gap-[0.45em] text-[clamp(1.15rem,4.65cqi,1.5rem)] leading-[1.35] font-medium text-date selection:bg-transparent [&_svg]:size-[1em] [&_svg]:shrink-0"
+            id="date"
+          >
+            <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect height="18" rx="2" width="18" x="3" y="4"/>
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
             <span id="date-text"></span>
           </div>
         </div>
       </section>
-      <details class="token-panel">
-        <summary>
-          <span class="token-label">
-            <span class="token-icon" aria-hidden="true">
+
+      <!-- Token Usage Panel -->
+      <details
+        class="token-panel group/panel relative overflow-hidden rounded-panel bg-surface forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText]"
+      >
+        <span aria-hidden="true" class="token-border"></span>
+
+        <summary
+          class="grid min-h-11 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto_10px] items-center gap-2.5 px-2.5 py-1.5 text-sm font-[650] focus-ring group-open/panel:bg-panel-hover hover:bg-panel-hover focus-visible:rounded-[calc(var(--radius-panel)-1px)] [&::-webkit-details-marker]:hidden"
+        >
+          <span class="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              class="grid size-7 flex-none place-items-center rounded-control bg-[#233f34] text-accent [&_svg]:size-4.25"
+            >
               <svg
-                viewBox="0 0 24 24"
+                aria-hidden="true"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.6"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+                stroke-width="1.6"
+                viewBox="0 0 24 24"
               >
                 <path
                   d="m10 2 1.7 5.3L17 9l-5.3 1.7L10 16l-1.7-5.3L3 9l5.3-1.7L10 2ZM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9L18 13Z"
                 />
               </svg>
             </span>
-            <span>AI tokens <span class="token-period">today</span></span>
+            <span>AI tokens <span class="font-normal text-muted">today</span></span>
           </span>
-          <span id="token-total" class="token-total">—</span>
-          <span class="token-chevron" aria-hidden="true"></span>
+
+          <span class="pr-2 wrap-anywhere tabular-nums" id="token-total">—</span>
+
+          <span
+            aria-hidden="true"
+            class="size-2 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted group-open/panel:translate-y-0.5 group-open/panel:rotate-225"
+          ></span>
         </summary>
-        <div class="token-content">
-          <div class="token-sources">
-            <section
-              id="codex-usage"
-              class="provider-card"
-              aria-labelledby="codex-name"
-            >
-              <h2 id="codex-name">
+
+        <div class="grid gap-2 border-t border-line p-2 text-[13px]">
+          <!-- Providers -->
+          <div class="grid grid-cols-1 gap-2 min-[411px]:grid-cols-2">
+            <section aria-labelledby="codex-name" class="provider-card codex-bg" id="codex-usage">
+              <h2
+                class="mb-1.75 flex items-center gap-1.5 text-sm font-[650] [&_svg]:size-4.25 [&_svg]:text-accent"
+                id="codex-name"
+              >
                 <svg
-                  viewBox="0 0 24 24"
+                  aria-hidden="true"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.7"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  aria-hidden="true"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
                 >
-                  <rect x="3" y="4" width="18" height="16" rx="4" />
+                  <rect height="16" rx="4" width="18" x="3" y="4"/>
                   <path d="m7 9 3 3-3 3m6 0h4" />
                 </svg>
                 Codex
               </h2>
             </section>
-            <section
-              id="claude-usage"
-              class="provider-card claude-card"
-              aria-labelledby="claude-name"
-            >
-              <h2 id="claude-name">
+
+            <section aria-labelledby="claude-name" class="provider-card claude-bg" id="claude-usage">
+              <h2
+                class="mb-1.75 flex items-center gap-1.5 text-sm font-[650] [&_svg]:size-4.25 [&_svg]:text-[#ffbeaa]"
+                id="claude-name"
+              >
                 <svg
-                  viewBox="0 0 24 24"
+                  aria-hidden="true"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.7"
                   stroke-linecap="round"
-                  aria-hidden="true"
+                  stroke-width="1.7"
+                  viewBox="0 0 24 24"
                 >
-                  <path
-                    d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4 18.4 5.6"
-                  />
+                  <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4 18.4 5.6"/>
                 </svg>
                 Claude Code
               </h2>
             </section>
           </div>
-          <fieldset id="token-interval" class="token-settings">
-            <legend>Refresh every</legend>
-            <div class="refresh-options">
+
+          <!-- Refresh Interval Controls -->
+          <fieldset class="group/options m-0 min-w-0 border-0 p-0" id="token-interval">
+            <legend class="mb-1 p-0 font-semibold text-muted">Refresh every</legend>
+            <div
+              class="grid grid-cols-5 gap-1.5 rounded-panel border border-line bg-card p-0.75 group-disabled/options:opacity-65"
+            >
               <button
-                class="refresh-now"
-                type="button"
                 aria-label="Refresh now"
+                class="refresh-now grid min-h-11 cursor-pointer place-items-center rounded-control border border-line bg-[#182922] p-0 text-accent focus-ring enabled:hover:bg-[#26463a] disabled:cursor-default aria-busy:bg-[#26463a] [&_svg]:size-4.75"
+                type="button"
               >
                 <svg
-                  viewBox="0 0 24 24"
+                  aria-hidden="true"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.8"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  aria-hidden="true"
+                  stroke-width="1.8"
+                  viewBox="0 0 24 24"
                 >
-                  <path
-                    d="M20 5v5h-5M4 19v-5h5M5.5 10a7 7 0 0 1 11.6-3.3L20 10M4 14l2.9 3.3A7 7 0 0 0 18.5 14"
-                  />
+                  <path d="M20 5v5h-5M4 19v-5h5M5.5 10a7 7 0 0 1 11.6-3.3L20 10M4 14l2.9 3.3A7 7 0 0 0 18.5 14"/>
                 </svg>
               </button>
-              <label
-                ><input
-                  type="radio"
-                  name="refresh-seconds"
-                  value="3"
+
+              <label class="relative min-w-0">
+                <input
                   checked
-                /><span>3 s</span></label
-              >
-              <label
-                ><input type="radio" name="refresh-seconds" value="5" /><span
-                  >5 s</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="refresh-seconds" value="10" /><span
-                  >10 s</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="refresh-seconds" value="30" /><span
-                  >30 s</span
-                ></label
-              >
+                  class="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+                  name="refresh-seconds"
+                  type="radio"
+                  value="3"
+                />
+                <span class="refresh-choice">3 s</span>
+              </label>
+              <label class="relative min-w-0">
+                <input
+                  class="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+                  name="refresh-seconds"
+                  type="radio"
+                  value="5"
+                />
+                <span class="refresh-choice">5 s</span>
+              </label>
+              <label class="relative min-w-0">
+                <input
+                  class="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+                  name="refresh-seconds"
+                  type="radio"
+                  value="10"
+                />
+                <span class="refresh-choice">10 s</span>
+              </label>
+              <label class="relative min-w-0">
+                <input
+                  class="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+                  name="refresh-seconds"
+                  type="radio"
+                  value="30"
+                />
+                <span class="refresh-choice">30 s</span>
+              </label>
             </div>
           </fieldset>
-          <output id="token-status" class="token-status"
-            >Reading local usage…</output
-          >
+
+          <output class="m-0 text-xs leading-normal font-normal text-muted" id="token-status">
+            Reading local usage…
+          </output>
         </div>
       </details>
     </main>
+
+    <!-- Provider Metrics Template -->
     <template id="provider-metrics">
-      <div class="provider-metrics">
-        <dl class="provider-stats">
+      <div class="m-0 grid gap-1.5">
+        <dl class="m-0 grid gap-1.5">
           <div class="metric-line">
             <dt>Tokens today</dt>
             <dd data-tokens>—</dd>
@@ -164,31 +219,23 @@
             <dd data-model>—</dd>
           </div>
         </dl>
+
         <div class="quota" data-five-hour>
           <dl class="metric-line">
             <dt>5-hour limit</dt>
             <dd>—</dd>
           </dl>
-          <meter
-            min="0"
-            max="100"
-            aria-label="5-hour limit used"
-            hidden
-          ></meter>
-          <small hidden></small>
+          <meter aria-label="5-hour limit used" class="quota-meter" hidden max="100" min="0" value=""></meter>
+          <small class="text-right text-[11px] font-normal text-muted" hidden></small>
         </div>
+
         <div class="quota" data-weekly>
           <dl class="metric-line">
             <dt>Weekly limit</dt>
             <dd>—</dd>
           </dl>
-          <meter
-            min="0"
-            max="100"
-            aria-label="Weekly limit used"
-            hidden
-          ></meter>
-          <small hidden></small>
+          <meter aria-label="Weekly limit used" class="quota-meter" hidden max="100" min="0" value=""></meter>
+          <small class="text-right text-[11px] font-normal text-muted" hidden></small>
         </div>
       </div>
     </template>

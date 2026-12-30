@@ -2,7 +2,7 @@
 
 Clock Widget is a small, always-on-top desktop clock set beside a quiet lake. Open the AI panel to see today's local Codex and Claude Code token usage, the last logged model, and any quota information available in the logs.
 
-![Clock Widget showing a bunny on a moon-shaped boat beside the clock and the expanded AI usage panel](docs/screenshots/clock-widget.webp)
+![Clock Widget showing a bunny on a moon-shaped boat beside the clock and the expanded AI usage panel](docs/screenshots/clock-widget.png)
 
 _The screenshot uses sample usage data._
 
