@@ -109,13 +109,15 @@
 }
 
 @utility lake-glimmer {
-  background: radial-gradient(ellipse at 55% 42%, transparent 52%, #ffe1a133 58%, transparent 63%),
-  radial-gradient(ellipse at 54% 48%, transparent 65%, #e1c7ef2e 69%, transparent 74%);
+  background:
+    radial-gradient(ellipse at 55% 42%, transparent 52%, #ffe1a133 58%, transparent 63%),
+    radial-gradient(ellipse at 54% 48%, transparent 65%, #e1c7ef2e 69%, transparent 74%);
 }
 
 @utility impact-ring {
-  background: radial-gradient(ellipse at center, transparent 53%, #ffdfa3a6 56%, #ffdfa335 60%, transparent 65%),
-  radial-gradient(ellipse at center, transparent 67%, #bbedf160 70%, transparent 76%);
+  background:
+    radial-gradient(ellipse at center, transparent 53%, #ffdfa3a6 56%, #ffdfa335 60%, transparent 65%),
+    radial-gradient(ellipse at center, transparent 67%, #bbedf160 70%, transparent 76%);
 }
 
 @utility clock-ink {
@@ -147,11 +149,13 @@
   border-radius: inherit;
   pointer-events: none;
   background: var(--spin-gradient);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box,
-  linear-gradient(#fff 0 0);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box,
-  linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   mask-composite: exclude;
   animation: var(--animate-border-spin);
 }
@@ -300,14 +304,16 @@
 
 @utility codex-bg {
   border-color: rgb(56 189 248 / 0.28);
-  background: radial-gradient(125% 95% at 100% 0%, rgb(16 185 129 / 0.16), transparent 56%),
-  radial-gradient(95% 85% at 0% 100%, rgb(56 189 248 / 0.14), transparent 62%),
-  linear-gradient(165deg, #0d1d21 0%, #0b1619 58%, #081013 100%);
+  background:
+    radial-gradient(125% 95% at 100% 0%, rgb(16 185 129 / 0.16), transparent 56%),
+    radial-gradient(95% 85% at 0% 100%, rgb(56 189 248 / 0.14), transparent 62%),
+    linear-gradient(165deg, #0d1d21 0%, #0b1619 58%, #081013 100%);
 }
 
 @utility claude-bg {
   border-color: rgb(217 119 87 / 0.3);
-  background: radial-gradient(125% 95% at 100% 0%, rgb(217 119 87 / 0.2), transparent 56%),
-  radial-gradient(95% 85% at 0% 100%, rgb(245 158 11 / 0.09), transparent 62%),
-  linear-gradient(165deg, #1d1514 0%, #141010 58%, #0d0b0c 100%);
+  background:
+    radial-gradient(125% 95% at 100% 0%, rgb(217 119 87 / 0.2), transparent 56%),
+    radial-gradient(95% 85% at 0% 100%, rgb(245 158 11 / 0.09), transparent 62%),
+    linear-gradient(165deg, #1d1514 0%, #141010 58%, #0d0b0c 100%);
 }

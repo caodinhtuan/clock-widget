@@ -1,4 +1,4 @@
-import {invoke} from "@tauri-apps/api/core"
+import { invoke } from "@tauri-apps/api/core"
 
 interface Source {
   tokens: number
@@ -120,7 +120,7 @@ export function setupTokenUsage(desktop: boolean): void {
         { transform: "scale(0.97)", filter: "brightness(1.15)", offset: 0.4 },
         { transform: "scale(1)" },
       ],
-      {duration: 190, easing: "ease-out"}
+      { duration: 190, easing: "ease-out" }
     )
   }
 
@@ -148,7 +148,7 @@ export function setupTokenUsage(desktop: boolean): void {
     const to = expanded
       ? panel.getBoundingClientRect().height
       : summary.getBoundingClientRect().height + (panel.offsetHeight - panel.clientHeight)
-    disclosure = panel.animate([{height: `${from}px`}, {height: `${to}px`}], {
+    disclosure = panel.animate([{ height: `${from}px` }, { height: `${to}px` }], {
       duration: 320,
       easing: "cubic-bezier(0.3, 0.1, 0.2, 1)",
       fill: "both",

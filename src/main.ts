@@ -1,7 +1,7 @@
-import {isTauri} from "@tauri-apps/api/core"
-import {getCurrentWindow, LogicalSize} from "@tauri-apps/api/window"
-import {setupTokenUsage} from "./token-usage"
-import {setupWaterLight} from "./water-light"
+import { isTauri } from "@tauri-apps/api/core"
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window"
+import { setupTokenUsage } from "./token-usage"
+import { setupWaterLight } from "./water-light"
 
 const clock = document.querySelector<HTMLElement>("#clock")!
 const widget = document.querySelector<HTMLElement>(".widget")!

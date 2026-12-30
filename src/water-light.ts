@@ -80,7 +80,7 @@ export function setupWaterLight(widget: HTMLElement): void {
       cursor && Math.hypot(x - cursor.x, y - cursor.y) > 2
         ? Math.atan2(y - cursor.y, x - cursor.x)
         : (cursor?.direction ?? -0.3)
-    cursor = {x, y, direction, startedAt: now}
+    cursor = { x, y, direction, startedAt: now }
 
     const scale = Math.min(window.devicePixelRatio, 1.5)
     // Allocate in steps so the canvas can grow with the opening panel.
@@ -134,7 +134,7 @@ export function setupWaterLight(widget: HTMLElement): void {
 
   widget.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse" || !motion.matches) return
-    pending = {x: event.clientX, y: event.clientY}
+    pending = { x: event.clientX, y: event.clientY }
     schedule()
   })
   widget.addEventListener("pointerleave", () => {
