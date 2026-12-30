@@ -1,0 +1,89 @@
+name: Desktop installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macOS Apple Silicon
+            runner: macos-15
+            target: aarch64-apple-darwin
+            bundle: dmg
+            extension: dmg
+          - platform: macOS Intel
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            bundle: dmg
+            extension: dmg
+          - platform: Windows x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            extension: exe
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install pnpm
+        run: npm install --global pnpm@12.18.0
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check frontend formatting
+        run: pnpm format:check
+      - name: Verify release tag
+        if: github.ref_type == 'tag'
+        run: node -e "const version = require('./src-tauri/tauri.conf.json').version; if ('v' + version !== process.env.GITHUB_REF_NAME) throw new Error('Tag must match the Tauri app version');"
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+      - name: Build installer
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
+          RUSTUP_TOOLCHAIN: stable
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} -- --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }}/*.${{ matrix.extension }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: installer-*
+          path: installers
+          merge-multiple: true
+      - name: Publish all installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          mac=(installers/*.dmg)
+          windows=(installers/*-setup.exe)
+          test "${#mac[@]}" -eq 2
+          test "${#windows[@]}" -eq 1
+          gh release create "$GITHUB_REF_NAME" "${mac[@]}" "${windows[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Clock Widget $GITHUB_REF_NAME" --generate-notes \
+            --notes "Installers for macOS (Apple Silicon and Intel) and Windows x64. On macOS the app is ad-hoc signed and not notarized. The Windows installer is unsigned."

@@ -9,31 +9,44 @@
   </head>
   <body>
     <main class="widget">
+      <canvas class="widget-spotlight" aria-hidden="true"></canvas>
       <section class="clock-container" aria-label="Local time" data-clock-drag>
-        <div class="clock-box">
-          <span id="clock">--:--:--</span>
-          <span id="ampm"></span>
-        </div>
-        <div id="date">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-          <span id="date-text"></span>
+        <div class="lake-impact" aria-hidden="true"></div>
+        <div class="clock-readout">
+          <div class="clock-box">
+            <span id="clock">--:--:--</span>
+            <span id="ampm"></span>
+          </div>
+          <div id="date">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span id="date-text"></span>
+          </div>
         </div>
       </section>
       <details class="token-panel">
         <summary>
           <span class="token-label">
             <span class="token-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m10 2 1.7 5.3L17 9l-5.3 1.7L10 16l-1.7-5.3L3 9l5.3-1.7L10 2ZM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9L18 13Z"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="m10 2 1.7 5.3L17 9l-5.3 1.7L10 16l-1.7-5.3L3 9l5.3-1.7L10 2ZM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9L18 13Z"
+                />
               </svg>
             </span>
             <span>AI tokens <span class="token-period">today</span></span>
@@ -43,59 +56,141 @@
         </summary>
         <div class="token-content">
           <div class="token-sources">
-            <section id="codex-usage" class="provider-card" aria-labelledby="codex-name">
+            <section
+              id="codex-usage"
+              class="provider-card"
+              aria-labelledby="codex-name"
+            >
               <h2 id="codex-name">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="16" rx="4"/>
-                  <path d="m7 9 3 3-3 3m6 0h4"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="4" />
+                  <path d="m7 9 3 3-3 3m6 0h4" />
                 </svg>
                 Codex
               </h2>
             </section>
-            <section id="claude-usage" class="provider-card claude-card" aria-labelledby="claude-name">
+            <section
+              id="claude-usage"
+              class="provider-card claude-card"
+              aria-labelledby="claude-name"
+            >
               <h2 id="claude-name">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-                  <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4 18.4 5.6"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4 18.4 5.6"
+                  />
                 </svg>
                 Claude Code
               </h2>
             </section>
           </div>
-          <div class="token-settings">
-            <label for="token-interval">Refresh every</label>
-            <select id="token-interval">
-              <option value="1">1 s</option>
-              <option value="3" selected>3 s</option>
-              <option value="5">5 s</option>
-              <option value="10">10 s</option>
-              <option value="30">30 s</option>
-            </select>
-          </div>
-          <p id="token-status" class="token-status" role="status">Reading local usage…</p>
+          <fieldset id="token-interval" class="token-settings">
+            <legend>Refresh every</legend>
+            <div class="refresh-options">
+              <button
+                class="refresh-now"
+                type="button"
+                aria-label="Refresh now"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20 5v5h-5M4 19v-5h5M5.5 10a7 7 0 0 1 11.6-3.3L20 10M4 14l2.9 3.3A7 7 0 0 0 18.5 14"
+                  />
+                </svg>
+              </button>
+              <label
+                ><input
+                  type="radio"
+                  name="refresh-seconds"
+                  value="3"
+                  checked
+                /><span>3 s</span></label
+              >
+              <label
+                ><input type="radio" name="refresh-seconds" value="5" /><span
+                  >5 s</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="refresh-seconds" value="10" /><span
+                  >10 s</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="refresh-seconds" value="30" /><span
+                  >30 s</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <output id="token-status" class="token-status"
+            >Reading local usage…</output
+          >
         </div>
       </details>
     </main>
     <template id="provider-metrics">
-      <dl class="provider-metrics">
-        <div class="metric-line"><dt>Tokens today</dt><dd data-tokens>—</dd></div>
-        <div class="metric-line"><dt>Latest model</dt><dd data-model>—</dd></div>
+      <div class="provider-metrics">
+        <dl class="provider-stats">
+          <div class="metric-line">
+            <dt>Tokens today</dt>
+            <dd data-tokens>—</dd>
+          </div>
+          <div class="metric-line">
+            <dt>Last logged model</dt>
+            <dd data-model>—</dd>
+          </div>
+        </dl>
         <div class="quota" data-five-hour>
-          <dt>5-hour limit</dt>
-          <dd>
-            <span>—</span>
-            <meter min="0" max="100" aria-label="5-hour limit used" hidden></meter>
-            <small hidden></small>
-          </dd>
+          <dl class="metric-line">
+            <dt>5-hour limit</dt>
+            <dd>—</dd>
+          </dl>
+          <meter
+            min="0"
+            max="100"
+            aria-label="5-hour limit used"
+            hidden
+          ></meter>
+          <small hidden></small>
         </div>
         <div class="quota" data-weekly>
-          <dt>Weekly limit</dt>
-          <dd>
-            <span>—</span>
-            <meter min="0" max="100" aria-label="Weekly limit used" hidden></meter>
-            <small hidden></small>
-          </dd>
+          <dl class="metric-line">
+            <dt>Weekly limit</dt>
+            <dd>—</dd>
+          </dl>
+          <meter
+            min="0"
+            max="100"
+            aria-label="Weekly limit used"
+            hidden
+          ></meter>
+          <small hidden></small>
         </div>
-      </dl>
+      </div>
     </template>
   </body>
 </html>

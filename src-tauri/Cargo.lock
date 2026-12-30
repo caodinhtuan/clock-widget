@@ -306,6 +306,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "time",
+ "webkit2gtk",
 ]
 
 [[package]]

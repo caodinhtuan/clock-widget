@@ -1,8 +1,9 @@
 [package]
 name = "clock-widget"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Desktop clock and local AI token usage widget"
+authors = ["Tuan Cao Dinh"]
+license = "MIT"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -23,6 +24,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 time = { version = "0.3", features = ["parsing"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3", features = ["v2_16"] }
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

@@ -2,10 +2,13 @@
   "name": "clock-widget",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "format": "prettier --write README.md index.html package.json tsconfig.json vite.config.ts src src-tauri/tauri.conf.json src-tauri/capabilities .github/workflows",
+    "format:check": "prettier --check README.md index.html package.json tsconfig.json vite.config.ts src src-tauri/tauri.conf.json src-tauri/capabilities .github/workflows",
     "preview": "vite preview",
     "tauri": "tauri"
   },
@@ -14,6 +17,7 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
+    "prettier": "3.10.3",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"
   }
