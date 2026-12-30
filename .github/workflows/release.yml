@@ -4,9 +4,16 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to rebuild and publish, or leave blank for build artifacts only
+        type: string
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
 
 jobs:
   build:
@@ -35,6 +42,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ env.RELEASE_TAG || github.sha }}
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
@@ -45,15 +53,19 @@ jobs:
       - name: Check frontend formatting
         run: pnpm format:check
       - name: Verify release tag
-        if: github.ref_type == 'tag'
-        run: node -e "const version = require('./src-tauri/tauri.conf.json').version; if ('v' + version !== process.env.GITHUB_REF_NAME) throw new Error('Tag must match the Tauri app version');"
+        if: env.RELEASE_TAG != ''
+        run: node -e "const version = require('./src-tauri/tauri.conf.json').version; if ('v' + version !== process.env.RELEASE_TAG) throw new Error('Tag must match the Tauri app version');"
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
       - name: Build installer
+        shell: bash
         env:
           APPLE_SIGNING_IDENTITY: "-"
           RUSTUP_TOOLCHAIN: stable
-        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} -- --locked
+        run: |
+          cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
+          pnpm exec tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
+          git diff --exit-code -- src-tauri/Cargo.lock
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.target }}
@@ -62,7 +74,7 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -83,7 +95,7 @@ jobs:
           windows=(installers/*-setup.exe)
           test "${#mac[@]}" -eq 2
           test "${#windows[@]}" -eq 1
-          gh release create "$GITHUB_REF_NAME" "${mac[@]}" "${windows[@]}" \
+          gh release create "$RELEASE_TAG" "${mac[@]}" "${windows[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Clock Widget $GITHUB_REF_NAME" --generate-notes \
+            --title "Clock Widget $RELEASE_TAG" --generate-notes \
             --notes "Installers for macOS (Apple Silicon and Intel) and Windows x64. On macOS the app is ad-hoc signed and not notarized. The Windows installer is unsigned."
