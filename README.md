@@ -19,6 +19,8 @@ The macOS app is ad-hoc signed without Apple notarization. The Windows installer
 
 Drag the clock area to move the widget. The AI panel refreshes every 3 seconds by default. Choose 3, 5, 10, or 30 seconds, or use the reload icon to read the local logs immediately.
 
+The clock cycles through paired scenes in order, waiting 30, 45, or 60 seconds between scenes. Expanding or collapsing shows the awake or sleeping bunny in the current setting. To add a scene, give both WebP images the same filename, such as `12-moon-garden.webp`, and place one in each of `src/assets/clock-bg/sleep/` and `src/assets/clock-bg/awake/`. Filename order controls rotation.
+
 Codex shows the percentage used and reset time when the 5-hour and weekly readings are available. Claude Code shows a reached limit and its reset time when the local log records a rejection. Usage logs stay on your machine.
 
 ## Development

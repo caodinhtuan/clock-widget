@@ -2,6 +2,10 @@ import { isTauri } from "@tauri-apps/api/core"
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window"
 import { setupTokenUsage } from "./token-usage"
 import { setupWaterLight } from "./water-light"
+import { setupClockBackground } from "./clock-bg"
+
+const clockScene = document.querySelector<HTMLElement>(".clock-container")
+if (clockScene) setupClockBackground(clockScene)
 
 const clock = document.querySelector<HTMLElement>("#clock")!
 const widget = document.querySelector<HTMLElement>(".widget")!
@@ -17,11 +21,15 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 let lastDay = 0
 let lastPeriod = ""
 
+let clockTimer: number | undefined
+const pad = (value: number) => String(value).padStart(2, "0")
+
 function tick(): void {
+  window.clearTimeout(clockTimer)
+  if (document.hidden) return
   const now = new Date()
   const hour = now.getHours()
   const ampm = hour < 12 ? "AM" : "PM"
-  const pad = (value: number) => String(value).padStart(2, "0")
 
   clock.textContent = `${pad(hour % 12 || 12)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
   if (ampm !== lastPeriod) {
@@ -33,9 +41,10 @@ function tick(): void {
     date.textContent = dateFormat.format(now)
     lastDay = day
   }
-  window.setTimeout(tick, 1_000 - (Date.now() % 1_000))
+  clockTimer = window.setTimeout(tick, 1_000 - (Date.now() % 1_000))
 }
 
+document.addEventListener("visibilitychange", tick)
 tick()
 
 setupWaterLight(widget)

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Digital Clock</title>
+    <title>Digital Clock And Calculator Token AI</title>
     <link href="/src/style.css" rel="stylesheet" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -19,7 +19,7 @@
       <!-- Clock Scene -->
       <section
         aria-label="Local time"
-        class="clock-container @container relative mb-1.75 flex min-h-42 cursor-grab flex-col items-start justify-center overflow-hidden rounded-panel px-[clamp(10px,4vw,18px)] py-3 clock-scene select-none before:pointer-events-none before:absolute before:inset-0 before:wake-scene before:opacity-0 after:pointer-events-none after:absolute after:inset-[auto_3%_0_52%] after:h-[29%] after:opacity-[0.52] after:lake-glimmer active:cursor-grabbing motion-safe:before:transition-opacity motion-safe:before:duration-240 motion-safe:before:ease-in-out motion-safe:after:animate-lake-ripples forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] panel-awake:before:opacity-100"
+        class="clock-container @container relative mb-1.75 flex min-h-42 cursor-grab flex-col items-start justify-center overflow-hidden rounded-panel px-[clamp(10px,4vw,18px)] py-3 clock-scene select-none before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:wake-scene after:pointer-events-none after:absolute after:inset-[auto_3%_0_52%] after:h-[29%] after:opacity-[0.52] after:lake-glimmer active:cursor-grabbing motion-safe:before:transition-opacity motion-safe:before:duration-240 motion-safe:before:ease-in-out motion-safe:after:animate-lake-ripples forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] panel-awake:before:opacity-100"
         data-clock-drag
       >
         <span aria-hidden="true" class="clock-rim forced-colors:hidden"></span>
@@ -28,6 +28,34 @@
           aria-hidden="true"
           class="lake-impact pointer-events-none absolute inset-[auto_0_4%_49%] h-[36%] before:absolute before:inset-0 before:opacity-0 before:impact-ring after:absolute after:inset-0 after:opacity-0 after:impact-ring motion-safe:panel-open:before:animate-lake-splash motion-safe:panel-open:after:animate-lake-splash motion-safe:panel-open:after:[animation-delay:155ms]"
         ></div>
+
+        <span class="sr-only" role="status" aria-atomic="true" data-reset-alarm-status></span>
+        <!-- Reset Alarm Trigger -->
+        <div class="absolute top-2 right-2 z-20" data-reset-alarm-root>
+          <button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-controls="reset-schedules"
+            aria-label="Limit reset schedules"
+            class="reset-alarm-btn relative size-11 cursor-pointer items-center justify-center rounded-full border border-amber-ink/50 bg-[#141122]/95 p-2 text-amber-ink shadow-md focus-ring backdrop-blur-sm transition hover:border-amber-ink/85 hover:bg-[#241c38]"
+            data-reset-alarm-btn
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+              viewBox="0 0 24 24"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 20a2.2 2.2 0 0 0 4 0" />
+            </svg>
+            <span class="reset-alarm-badge tabular-nums" data-reset-alarm-count>0</span>
+          </button>
+        </div>
 
         <div class="clock-readout relative grid max-w-full justify-items-start gap-[0.9rem]">
           <div class="clock-box flex items-baseline gap-2">
@@ -40,14 +68,52 @@
           </div>
 
           <div
-            class="flex items-center gap-[0.45em] text-[clamp(1.15rem,4.65cqi,1.5rem)] leading-[1.35] font-medium text-date selection:bg-transparent [&_svg]:size-[1em] [&_svg]:shrink-0"
+            class="flex items-center gap-[0.45em] text-[clamp(1.15rem,4.65cqi,1.5rem)] leading-[1.35] font-semibold selection:bg-transparent [&_svg]:size-[1em] [&_svg]:shrink-0"
             id="date"
           >
-            <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect height="18" rx="2" width="18" x="3" y="4" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
+            <svg
+              aria-hidden="true"
+              class="calendar-icon"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <defs>
+                <linearGradient id="date-icon-grad" x1="2" x2="22" y1="2" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff7e9" />
+                  <stop offset="50%" stop-color="#e6ddff" />
+                  <stop offset="100%" stop-color="#94f6dd" />
+                </linearGradient>
+                <linearGradient id="date-icon-fill" x1="3" x2="21" y1="4" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff7e9" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#94f6dd" stop-opacity="0.06" />
+                </linearGradient>
+              </defs>
+
+              <rect
+                x="3"
+                y="4"
+                width="18"
+                height="18"
+                rx="2.5"
+                fill="url(#date-icon-fill)"
+                stroke="url(#date-icon-grad)"
+              />
+              <path stroke="url(#date-icon-grad)" d="M16 2v4M8 2v4M3 9.5h18" />
+
+              <g fill="url(#date-icon-grad)" stroke="none">
+                <circle cx="8" cy="13.5" r="1.05" opacity="0.65" />
+                <circle cx="12" cy="13.5" r="1.05" opacity="0.9" />
+                <circle cx="16" cy="13.5" r="1.05" opacity="0.65" />
+                <circle cx="8" cy="17.25" r="1.05" opacity="0.65" />
+                <circle cx="12" cy="17.25" r="1.15" />
+                <circle cx="16" cy="17.25" r="1.05" opacity="0.65" />
+              </g>
             </svg>
-            <span id="date-text"></span>
+
+            <span class="date-ink forced-colors:bg-none forced-colors:text-[CanvasText]" id="date-text"></span>
           </div>
         </div>
       </section>
@@ -57,7 +123,6 @@
         class="token-panel group/panel relative overflow-hidden rounded-panel bg-surface forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText]"
       >
         <span aria-hidden="true" class="token-border"></span>
-
         <summary
           class="grid min-h-11 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto_10px] items-center gap-2.5 px-2.5 py-1.5 text-sm font-[650] focus-ring group-open/panel:bg-panel-hover hover:bg-panel-hover focus-visible:rounded-[calc(var(--radius-panel)-1px)] [&::-webkit-details-marker]:hidden"
         >
@@ -83,7 +148,12 @@
             <span>AI tokens <span class="font-normal text-muted">today</span></span>
           </span>
 
-          <span class="pr-2 wrap-anywhere tabular-nums" id="token-total">—</span>
+          <span
+            class="token-grand-total pr-2 font-bold wrap-anywhere tabular-nums forced-colors:bg-none forced-colors:text-[CanvasText]"
+            data-pulse="false"
+            id="token-total"
+            >—</span
+          >
 
           <span
             aria-hidden="true"
@@ -206,6 +276,36 @@
       </details>
     </main>
 
+    <!-- Floating Reset Schedules Popover (outside overflow-hidden widget) -->
+    <div
+      aria-label="Reset schedules"
+      class="reset-alarm-popover rounded-panel border border-line bg-[#091211] p-2 text-xs text-ink shadow-2xl"
+      data-reset-alarm-popover
+      id="reset-schedules"
+      role="dialog"
+    >
+      <div class="mb-1.5 flex items-center justify-between gap-2 border-b border-line pb-1">
+        <span class="font-[650] text-amber-ink">Limit resets</span>
+        <button
+          type="button"
+          data-reset-alarm-read
+          aria-label="Got it, mark all alerts as read"
+          class="ml-auto cursor-pointer rounded-control px-2 py-1.5 font-medium text-ink focus-ring hover:bg-panel-hover"
+        >
+          Got it
+        </button>
+        <button
+          aria-label="Close reset schedules"
+          class="cursor-pointer rounded px-1.5 py-0.5 text-muted focus-ring hover:bg-panel-hover hover:text-ink"
+          data-reset-alarm-close
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <ul class="m-0 grid list-none grid-cols-2 gap-1.5 p-0" data-reset-alarm-list></ul>
+    </div>
+
     <!-- Provider Metrics Template -->
     <template id="provider-metrics">
       <div class="m-0 grid gap-1.5">
@@ -225,8 +325,18 @@
             <dt>5-hour limit</dt>
             <dd>—</dd>
           </dl>
-          <meter aria-label="5-hour limit used" class="quota-meter" hidden max="100" min="0" value=""></meter>
-          <small class="text-right text-[11px] font-normal text-muted" hidden></small>
+          <div
+            role="meter"
+            aria-label="5-hour limit used"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            class="quota-meter"
+            hidden
+          >
+            <span></span>
+          </div>
+          <small class="reset-time text-right" hidden></small>
         </div>
 
         <div class="quota" data-weekly>
@@ -234,8 +344,18 @@
             <dt>Weekly limit</dt>
             <dd>—</dd>
           </dl>
-          <meter aria-label="Weekly limit used" class="quota-meter" hidden max="100" min="0" value=""></meter>
-          <small class="text-right text-[11px] font-normal text-muted" hidden></small>
+          <div
+            role="meter"
+            aria-label="Weekly limit used"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            class="quota-meter"
+            hidden
+          >
+            <span></span>
+          </div>
+          <small class="reset-time text-right" hidden></small>
         </div>
       </div>
     </template>

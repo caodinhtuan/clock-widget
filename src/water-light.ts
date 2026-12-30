@@ -12,16 +12,26 @@ const lifetime = 720
 const spacing = 36
 const maxRipples = 10
 
+// Expand the phase offsets once per outline. The angular samples never change.
+const outlineSamples = Array.from({ length: 49 }, (_, step) => {
+  const angle = (step / 48) * Math.PI * 2
+  return {
+    x: Math.cos(angle),
+    y: 0.56 * Math.sin(angle),
+    cosPhase: 0.17 * Math.sin(3 * angle) + 0.09 * Math.cos(5 * angle) + 0.045 * Math.sin(8 * angle),
+    sinPhase: 0.17 * Math.cos(3 * angle) + 0.09 * Math.sin(5 * angle) + 0.045 * Math.cos(8 * angle),
+  }
+})
+
 function outline(ctx: CanvasRenderingContext2D, radius: number, phase: number): void {
+  const cos = Math.cos(phase)
+  const sin = Math.sin(phase)
   ctx.beginPath()
-  for (let step = 0; step <= 48; step++) {
-    const angle = (step / 48) * Math.PI * 2
-    const edge =
-      1 + 0.17 * Math.sin(3 * angle + phase) + 0.09 * Math.cos(5 * angle - phase) + 0.045 * Math.sin(8 * angle + phase)
-    const x = radius * edge * Math.cos(angle)
-    const y = radius * 0.56 * edge * Math.sin(angle)
-    if (step === 0) ctx.moveTo(x, y)
-    else ctx.lineTo(x, y)
+  for (let step = 0; step < outlineSamples.length; step++) {
+    const sample = outlineSamples[step]
+    const distance = radius * (1 + sample.cosPhase * cos + sample.sinPhase * sin)
+    if (step === 0) ctx.moveTo(distance * sample.x, distance * sample.y)
+    else ctx.lineTo(distance * sample.x, distance * sample.y)
   }
   ctx.closePath()
 }

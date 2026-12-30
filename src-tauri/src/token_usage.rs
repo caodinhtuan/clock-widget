@@ -22,10 +22,12 @@ impl Day {
         (i128::from(self.start_ms)..i128::from(self.end_ms)).contains(&millis)
     }
 
-    fn may_include(self, modified: Option<SystemTime>) -> bool {
+    fn may_include(self, modified: Option<SystemTime>, lookback_ms: i64) -> bool {
         modified
             .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-            .is_none_or(|time| time.as_millis() >= self.start_ms as u128)
+            .is_none_or(|time| {
+                time.as_millis() >= self.start_ms.saturating_sub(lookback_ms).max(0) as u128
+            })
     }
 }
 
@@ -136,6 +138,7 @@ impl Log {
         }
         reader.seek(SeekFrom::Start(self.offset))?;
 
+        let include_usage = day.may_include(stamp.modified, 0);
         let mut line = Vec::new();
         loop {
             line.clear();
@@ -151,7 +154,10 @@ impl Log {
                 Provider::Codex => {
                     text.contains("\"token_count\"") || text.contains("\"turn_context\"")
                 }
-                Provider::Claude => text.contains("\"usage\"") || text.contains("\"quotaLimits\""),
+                Provider::Claude => {
+                    text.contains("\"quotaLimits\"")
+                        || (include_usage && text.contains("\"usage\""))
+                }
             };
             if !relevant {
                 continue;
@@ -225,10 +231,12 @@ impl Log {
         if record["type"] != "assistant" {
             return;
         }
-        let Some(time) = timestamp(record).filter(|time| day.contains(*time)) else {
+        let Some(time) = timestamp(record) else {
             return;
         };
+        let today = day.contains(time);
         let quota = &record["quotaLimits"];
+        let resets_at = reset_time(&quota["resetsAt"]);
         if let (Some(kind), Some(status)) =
             (quota["rateLimitType"].as_str(), quota["status"].as_str())
         {
@@ -237,21 +245,31 @@ impl Log {
                 "seven_day" => 10_080,
                 _ => 0,
             };
-            if status == "rejected" {
+            if matches!(status, "rejected" | "allowed" | "allowed_warning")
+                && (today
+                    || (time.unix_timestamp() < day.start_ms / 1000
+                        && resets_at.is_some_and(|reset| reset > day.start_ms / 1000)))
+            {
                 self.details.limit(
                     time,
                     minutes,
                     Limit {
                         used_percent: None,
-                        resets_at: reset_time(&quota["resetsAt"]),
+                        resets_at,
                         reached: status == "rejected",
                     },
                 );
             }
         }
+        if !today {
+            return;
+        }
         let message = &record["message"];
         let usage = &message["usage"];
-        if usage.is_object() && record["isApiErrorMessage"] != true {
+        if !usage.is_object() {
+            return;
+        }
+        if record["isApiErrorMessage"] != true {
             self.details.model(time, &message["model"]);
         }
         let Some(id) = message["id"].as_str().filter(|id| !id.is_empty()) else {
@@ -333,6 +351,10 @@ fn scan(
     logs: &mut HashMap<PathBuf, Log>,
     seen: &mut HashSet<PathBuf>,
 ) -> Source {
+    let lookback_ms = match provider {
+        Provider::Claude => 7 * 24 * 60 * 60 * 1000,
+        Provider::Codex => 0,
+    };
     let mut source = Source::default();
     let mut details = Details::default();
     let mut directories = Vec::new();
@@ -381,7 +403,7 @@ fn scan(
                 continue;
             };
             let stamp = Stamp::from(&metadata);
-            if !day.may_include(stamp.modified) {
+            if !day.may_include(stamp.modified, lookback_ms) {
                 continue;
             }
             if matches!(provider, Provider::Codex) && !codex_names.insert(entry.file_name()) {
@@ -521,6 +543,50 @@ mod tests {
         record["message"]["usage"]["output_tokens"] = json!(9);
         log.record_claude(&record, DAY);
         assert_eq!(log.total, 215);
+    }
+
+    #[test]
+    fn claude_reads_active_quota_from_yesterdays_file_without_counting_its_tokens() -> io::Result<()>
+    {
+        let root = std::env::temp_dir().join(format!(
+            "clock-quota-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir(&root)?;
+        let mut file = File::create(root.join("session.jsonl"))?;
+        let yesterday = DAY.start_ms as u64 / 1000 - 3600;
+        for (window, reset) in [
+            ("seven_day", yesterday + 86400),
+            ("five_hour", yesterday + 300),
+        ] {
+            writeln!(
+                file,
+                "{}",
+                json!({
+                    "type": "assistant", "timestamp": "2025-12-29T23:00:00Z",
+                    "message": {"id":"old", "usage":{"input_tokens":100}},
+                    "quotaLimits": {"rateLimitType":window, "status":"rejected", "resetsAt":reset}
+                })
+            )?;
+        }
+        file.set_modified(UNIX_EPOCH + std::time::Duration::from_secs(yesterday))?;
+        drop(file);
+        let source = scan(
+            std::slice::from_ref(&root),
+            Provider::Claude,
+            DAY,
+            &mut HashMap::new(),
+            &mut HashSet::new(),
+        );
+        fs::remove_dir_all(root)?;
+        assert!(source.weekly.unwrap().reached);
+        assert!(source.five_hour.is_none());
+        assert_eq!(source.tokens, 0);
+        Ok(())
     }
 
     #[test]

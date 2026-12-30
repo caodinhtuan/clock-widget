@@ -5,3 +5,4 @@ src-tauri/target/
 coverage/
 .pnpm-store/
 *.lock
+src-tauri/gen/schemas/
