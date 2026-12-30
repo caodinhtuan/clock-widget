@@ -1,4 +1,4 @@
-name: Desktop installers
+name: Desktop and iOS installers
 
 on:
   push:
@@ -20,9 +20,13 @@ env:
   RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
 
 jobs:
+  # ==========================================
+  # DESKTOP BUILD
+  # ==========================================
   build:
     name: Build ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -32,25 +36,39 @@ jobs:
           || '[{"platform":"macOS Apple Silicon","runner":"macos-15","target":"aarch64-apple-darwin","bundle":"dmg","extension":"dmg"},
           {"platform":"macOS Intel","runner":"macos-15-intel","target":"x86_64-apple-darwin","bundle":"dmg","extension":"dmg"},
           {"platform":"Windows x64","runner":"windows-2025","target":"x86_64-pc-windows-msvc","bundle":"nsis","extension":"exe"}]') }}
+
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
           ref: ${{ env.RELEASE_TAG || github.sha }}
+
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
+
       - name: Install pnpm
         run: npm install --global pnpm@12.18.0
+
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
+
       - name: Check frontend formatting
         run: pnpm format:check
+
       - name: Verify release tag
         if: env.RELEASE_TAG != ''
-        run: node -e "const version = require('./src-tauri/tauri.conf.json').version; if ('v' + version !== process.env.RELEASE_TAG) throw new Error('Tag must match the Tauri app version');"
+        run: |
+          node -e "
+            const version = require('./src-tauri/tauri.conf.json').version;
+            if ('v' + version !== process.env.RELEASE_TAG) {
+              throw new Error('Tag must match the Tauri app version');
+            }
+          "
+
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+
       - name: Build installer
         shell: bash
         env:
@@ -60,36 +78,114 @@ jobs:
           cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
           pnpm exec tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
           git diff --exit-code -- src-tauri/Cargo.lock
+
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.target }}
           path: src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }}/*.${{ matrix.extension }}
           if-no-files-found: error
 
+  # ==========================================
+  # iOS BUILD (INDEPENDENT FROM DESKTOP)
+  # ==========================================
+  build-ios:
+    name: Build iOS IPA
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ env.RELEASE_TAG || github.sha }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Install pnpm
+        run: npm install --global pnpm@12.18.0
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check frontend formatting
+        run: pnpm format:check
+
+      - name: Verify release tag
+        if: env.RELEASE_TAG != ''
+        run: |
+          node -e "
+            const version = require('./src-tauri/tauri.conf.json').version;
+            if ('v' + version !== process.env.RELEASE_TAG) {
+              throw new Error('Tag must match the Tauri app version');
+            }
+          "
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable \
+            --profile minimal \
+            --target aarch64-apple-ios
+
+      - name: Initialize iOS project
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: pnpm exec tauri ios init --ci
+
+      - name: Build iOS IPA
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          pnpm exec tauri ios build \
+            --ci \
+            --target aarch64 \
+            --export-method debugging
+
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-ios-iphone
+          path: src-tauri/gen/apple/build/arm64/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+  # ==========================================
+  # DESKTOP GITHUB RELEASE
+  # ==========================================
   publish:
     name: Publish GitHub Release
     if: ${{ !inputs.arm_recovery && (github.ref_type == 'tag' || inputs.release_tag != '') }}
     needs: build
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
+
     steps:
       - uses: actions/download-artifact@v5
         with:
           pattern: installer-*
           path: installers
           merge-multiple: true
+
       - name: Publish all installers
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
         shell: bash
         run: |
           shopt -s nullglob
+
           mac=(installers/*.dmg)
           windows=(installers/*-setup.exe)
+
           test "${#mac[@]}" -eq 2
           test "${#windows[@]}" -eq 1
+
           gh release create "$RELEASE_TAG" "${mac[@]}" "${windows[@]}" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Clock Widget $RELEASE_TAG" --generate-notes \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Clock Widget $RELEASE_TAG" \
+            --generate-notes \
             --notes "Installers for macOS (Apple Silicon and Intel) and Windows x64. On macOS the app is ad-hoc signed and not notarized. The Windows installer is unsigned."
