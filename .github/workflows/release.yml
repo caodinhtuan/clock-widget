@@ -8,6 +8,10 @@ on:
       release_tag:
         description: Existing version tag to rebuild and publish, or leave blank for build artifacts only
         type: string
+      arm_recovery:
+        description: Cross-build only the Apple Silicon installer on an Intel runner
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,22 +26,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: macOS Apple Silicon
-            runner: macos-15
-            target: aarch64-apple-darwin
-            bundle: dmg
-            extension: dmg
-          - platform: macOS Intel
-            runner: macos-15-intel
-            target: x86_64-apple-darwin
-            bundle: dmg
-            extension: dmg
-          - platform: Windows x64
-            runner: windows-2025
-            target: x86_64-pc-windows-msvc
-            bundle: nsis
-            extension: exe
+        include: >-
+          ${{ fromJSON(inputs.arm_recovery
+          && '[{"platform":"macOS Apple Silicon","runner":"macos-15-intel","target":"aarch64-apple-darwin","bundle":"dmg","extension":"dmg"}]'
+          || '[{"platform":"macOS Apple Silicon","runner":"macos-15","target":"aarch64-apple-darwin","bundle":"dmg","extension":"dmg"},
+          {"platform":"macOS Intel","runner":"macos-15-intel","target":"x86_64-apple-darwin","bundle":"dmg","extension":"dmg"},
+          {"platform":"Windows x64","runner":"windows-2025","target":"x86_64-pc-windows-msvc","bundle":"nsis","extension":"exe"}]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -74,7 +68,7 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    if: github.ref_type == 'tag' || inputs.release_tag != ''
+    if: ${{ !inputs.arm_recovery && (github.ref_type == 'tag' || inputs.release_tag != '') }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
