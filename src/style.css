@@ -12,6 +12,12 @@
   --radius-control: 8px;
 }
 
+@property --frame-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 125deg;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -78,12 +84,21 @@ body {
   min-height: 10.5rem;
   margin-bottom: 7px;
   padding: 12px clamp(10px, 4vw, 18px);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-panel);
-  background: #21172f;
-  background-image: var(--scene-shade), url("./assets/lake-bunny.webp");
-  background-position: var(--lake-position);
-  background-size: cover;
+  background:
+    var(--scene-shade) padding-box,
+    url("./assets/lake-bunny.webp") var(--lake-position) / cover no-repeat
+      padding-box,
+    conic-gradient(
+        from var(--frame-angle, 125deg),
+        #ab91c5,
+        #554d72 32%,
+        #3a6059 64%,
+        #79a98d 84%,
+        #ab91c5
+      )
+      border-box;
   user-select: none;
   cursor: grab;
 }
@@ -263,9 +278,43 @@ body {
 
 .token-panel {
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-panel);
-  background: var(--surface);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(
+        from var(--frame-angle, 125deg),
+        #77ad95,
+        #37554a 36%,
+        #2a463c 66%,
+        #817696 85%,
+        #77ad95
+      )
+      border-box;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .clock-container,
+  .token-panel {
+    animation: frame-color-orbit 14s steps(420) infinite;
+  }
+
+  .token-panel {
+    animation-delay: -4s;
+  }
+}
+
+@keyframes frame-color-orbit {
+  to {
+    --frame-angle: 485deg;
+  }
+}
+
+@media (forced-colors: active) {
+  .clock-container,
+  .token-panel {
+    border-color: CanvasText;
+  }
 }
 
 .token-panel summary {

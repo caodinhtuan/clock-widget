@@ -1,6 +1,6 @@
 [package]
 name = "clock-widget"
-version = "0.1.0"
+version = "0.1.1"
 description = "Desktop clock and local AI token usage widget"
 authors = ["Tuan Cao Dinh"]
 license = "MIT"
